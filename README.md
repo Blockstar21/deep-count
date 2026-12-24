@@ -1,0 +1,29 @@
+# Deep Count
+
+An original 3D baseball game for phones, computers and VR headsets. Bat and pitch against the computer at Ferrywell Park, enter the home run derby, or take batting practice.
+
+Everything in it is made up for this game: the Saltmarsh League, its four clubs, every player, the ballpark, the art and the sound.
+
+## Play
+
+Open `index.html` from any web server. There is no build step.
+
+| | Phone | Keyboard and mouse | Controller | Headset |
+|---|---|---|---|---|
+| Aim | Drag | Mouse or arrows | Left stick | Move the bat |
+| Swing | Swing, Power | Space, F | A, X | Swing the controller |
+| Pick a pitch | Tap it | 1 to 4 | LB, RB | Thumbstick |
+| Throw | Throw, then tap on time | Space, Space | A, A | Hold the trigger, throw, let go |
+| Runners | Go, Stay | R, H | Y, B | |
+| Pause | Pause button | Esc | Start | B or Y |
+
+## Where things are
+
+- `js/title.js`: the game's name, the park and the public link. The name also sits in `index.html` and `manifest.webmanifest`. Never change `SAVE_ID`.
+- `js/physics.js`, `js/play.js`, `js/match.js`: the baseball itself, with no graphics in it.
+- `js/game.js`: runs a game from first pitch to final out, and the cameras.
+- `js/models.js`, `js/skin.js`, `js/paint.js`, `js/anim.js`: the players.
+- `js/park.js`: the ballpark and the crowd.
+- `js/screens.js`, `js/ui.js`: menus and readouts. `js/vr.js`: headset play.
+- `game-accounts/`: sign-in, Home Screen steps and the Share button. Sign-in turns on once `firebase-config.js` is filled in; until then progress saves on the device.
+- `tools/`: scripts that sculpted the models and test the game without a browser.

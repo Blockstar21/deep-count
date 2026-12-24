@@ -1,0 +1,1 @@
+{ "name": "deep-count-tests", "private": true, "type": "module", "dependencies": { "gl": "10.0.0-rc.3", "@napi-rs/canvas": "*", "meshoptimizer": "*" } }

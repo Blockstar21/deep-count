@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Deep Count</title>
+<meta name="claude:search" content="Deep Count is an original 3D baseball game for phones and VR headsets, set in the made-up Saltmarsh League at Ferrywell Park. Players bat and pitch against the computer in games of one to nine innings, enter a home run derby or take batting practice. Four invented clubs: Marrow Bay Herons, Ironvale Stags, Saltgrass Ferrymen and Cedar Fork Owls. In a headset the controller swings as the bat and throws the pitch. Works with touch, keyboard and Bluetooth controllers.">
+<meta name="description" content="Bat, pitch and take it deep. An original baseball game for phones and VR headsets.">
+<meta name="theme-color" content="#0f2b29">
+<meta property="og:title" content="Deep Count">
+<meta property="og:description" content="Bat. Pitch. Take it deep.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Deep Count">
+<meta property="og:url" content="https://blockstar21.github.io/deep-count/">
+<meta property="og:image" content="https://blockstar21.github.io/deep-count/icons/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A batter swings under the lights at Ferrywell Park">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Deep Count">
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Yellowtail;font-weight:400;src:url(fonts/yellowtail-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Graduate;font-weight:400;src:url(fonts/graduate-latin-400-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f2b29;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#safe{position:fixed;visibility:hidden;padding:var(--st) var(--sr) var(--sb) var(--sl)}
+#account{position:fixed;z-index:3;top:calc(12px + var(--st));right:calc(12px + var(--sr));display:none}
+#loading{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:calc(24px + var(--st)) calc(24px + var(--sr)) calc(24px + var(--sb)) calc(24px + var(--sl));background:#0f2b29;color:#fff6e2;font:500 17px/1.4 Barlow,Arial,sans-serif;text-align:center;transition:opacity .7s}
+#loading.gone{opacity:0;pointer-events:none}
+#loading h1{margin:0;font:400 clamp(56px,17vmin,120px)/1 Yellowtail,cursive;transform:rotate(-4deg);text-shadow:.045em .06em 0 #f0907c}
+#loading p{margin:0;color:#c9d8cf}
+#bar{height:9px;border-radius:5px;background:rgba(255,246,226,.18);overflow:hidden;width:min(300px,70vw)}
+#loadFill{display:block;height:100%;width:3%;background:#f0907c;border-radius:5px;transition:width .25s}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Deep Count game view"></canvas>
+<canvas id="hud" aria-label="Controls and menus"></canvas>
+<div id="safe"></div>
+<div id="account"></div>
+<div id="loading"><h1>Deep Count</h1><div id="bar"><i id="loadFill"></i></div><p id="loadText">Opening the gates</p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
