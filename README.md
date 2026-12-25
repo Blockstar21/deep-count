@@ -25,6 +25,8 @@ Open `index.html` from any web server. There is no build step.
 - `js/models.js`, `js/skin.js`, `js/paint.js`, `js/anim.js`: the players.
 - `js/park.js`: the ballpark and the crowd.
 - `js/fx.js`: the light and air. Soft shadows, volumetric fog and floodlight beams, surface noise, bumps and roughness, water light (caustics), the river's mirror and the bloom. `tools/shade.mjs` works out the players' ambient occlusion ahead of time into `assets/shade.json`.
+- `js/detail.js`: noise, grass, clay, concrete and leather pictures with their normal maps (made while the game loads), the light image and the color grade.
+- `assets/dusk.json`: the HDR light image that lights the park. It was recorded inside this park by `tools/hdri.mjs`; no photo or outside image is used.
 - `js/screens.js`, `js/ui.js`: menus and readouts. `js/vr.js`: headset play.
 - `game-accounts/`: sign-in, Home Screen steps and the Share button. Sign-in turns on once `firebase-config.js` is filled in; until then progress saves on the device.
 - `tools/`: scripts that sculpted the models and test the game without a browser.

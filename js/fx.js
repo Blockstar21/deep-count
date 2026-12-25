@@ -1,6 +1,6 @@
 // The light and air of the park, shared by everything in it: soft shadows that spread with distance, fog you can see
 // light moving through, surface detail, ripples of light off the water, the river's mirror, floodlight beams and glow.
-import { T, clamp } from './geo.js';
+import { T, clamp } from './geo.js'; import { LOOK, look } from './detail.js';
 export const SUN = new T.Vector3(-.74, .40, .30).normalize();
 export const NOISE = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);} float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}`;
 const v3 = v => `vec3(${v.x.toFixed(4)},${v.y.toFixed(4)},${v.z.toFixed(4)})`; export const SUNG = v3(SUN);
@@ -22,12 +22,11 @@ export function installLight(low) {
   C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogV;\n#endif'; C.fog_vertex = '#ifdef USE_FOG\nvFogV = mvPosition.xyz * mat3( viewMatrix );\n#endif';
   C.fog_pars_fragment = `#ifdef USE_FOG
 uniform vec3 fogColor; uniform float fogNear, fogFar; varying vec3 vFogV;
-float fH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float fN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fH(i),fH(i+vec2(1,0)),f.x),mix(fH(i+vec2(0,1)),fH(i+vec2(1,1)),f.x),f.y);}
 #endif`;
   const TM = C.tonemapping_fragment; C.fog_fragment = ''; C.tonemapping_fragment = `#ifdef USE_FOG
 { float L=length(vFogV); vec3 fd=vFogV/max(L,1e-3); float s=max(dot(fd,${SUNG}),0.), cy=max(cameraPosition.y,-1.); vec3 far=cameraPosition+vFogV;
   float k=fd.y/9.; float air=exp(-(cy+1.2)/9.)*(abs(k*L)<.002?L:(1.-exp(-min(k*L,30.)))/k); air=clamp(air,0.,900.); // light gathered along the ray through a layer that thins with height
-  float bank=.62+.76*fN(far.xz*.021+vec2(fogFar*.055,fogFar*.021)); float riv=smoothstep(96.,170.,length(far.xz))*exp(-max(far.y+1.2,0.)/5.);
+  vec2 bp=far.xz*.034+vec2(fogFar*.09,fogFar*.034); float bank=1.+.19*(sin(bp.x+1.3*sin(bp.y*.7))+sin(bp.y*1.3+1.1*sin(bp.x*.6+2.))); float riv=smoothstep(96.,170.,length(far.xz))*exp(-max(far.y+1.2,0.)/5.);
   float od=air*.00105*bank*(1.+1.5*riv); float f=1.-exp(-od); f=max(f,smoothstep(fogNear,900.,L));
   vec3 fc=mix(fogColor,vec3(1.02,.74,.50),pow(s,3.)*.75+.12*s); fc+=vec3(1.,.62,.30)*pow(s,14.)*.55;
   gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,f); }
@@ -36,25 +35,28 @@ float fH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p
 
 // ---------------------------------------------------------------- surfaces: noise, bumps, worn and shiny places, shade in the corners, water light
 export const clock = { value: 0 };
-export function surf(m, { s = 1, b = .01, lo = .5, hi = .95, stain = .2, grain = 0, sss = 0, rim = .12, caus = 0 } = {}) {
-  const u = { sA: { value: new T.Vector4(s, b, lo, hi) }, sB: { value: new T.Vector4(stain, grain, rim, caus) } }; m.onBeforeCompile = q => { Object.assign(q.uniforms, u, { sT: clock });
-    q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wP; varying vec3 wN;').replace('#include <project_vertex>', `#include <project_vertex>
-#ifdef USE_INSTANCING
+// kind: 'plain' (concrete, paint, wood with grain: 1) or 'hide' (leather). obj: the pattern sticks to the object, for things that move
+export function surf(m, { s = 1, b = .5, lo = .5, hi = .95, stain = .2, grain = 0, rim = .12, caus = 0, kind = 'plain', obj = false } = {}) {
+  const u = { sA: { value: new T.Vector4(s, b, lo, hi) }, sB: { value: new T.Vector4(stain, grain, rim, caus) } }, hide = kind === 'hide', soft = lo >= .5, key = 'surf' + (soft ? 's' : '') + (hide ? 'h' : '') + (obj ? 'o' : '') + (caus ? 'c' : ''); if (soft) m.defines = { ...m.defines, ROUGH_ENV: '' }; m.onBeforeCompile = q => { Object.assign(q.uniforms, u, { sT: clock }); look(q.uniforms);
+    q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute float oc; varying float vOc; varying vec3 wP; varying vec3 wN;').replace('#include <project_vertex>', `#include <project_vertex>
+ vOc=oc;
+${obj ? ' wP=position; wN=objectNormal;' : `#ifdef USE_INSTANCING
  wP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz; wN=mat3(modelMatrix)*mat3(instanceMatrix)*objectNormal;
 #else
  wP=(modelMatrix*vec4(transformed,1.)).xyz; wN=mat3(modelMatrix)*objectNormal;
-#endif`);
-    q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 wP; varying vec3 wN; uniform vec4 sA, sB; uniform float sT; float sH=0., sF=0., sO=1., sR=1.; ${NOISE} ${CAUSTIC}`)
+#endif`}`);
+    q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vOc; varying vec3 wP; varying vec3 wN; uniform vec4 sA, sB; uniform float sT; ${obj ? 'uniform mat3 normalMatrix;' : ''} float sO=1., sR=1.; vec3 sD=vec3(0.); ${LOOK} ${caus ? NOISE + CAUSTIC : ''}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
- { vec3 n=normalize(wN); vec2 p=abs(n.y)>.72?wP.xz:vec2(wP.x*.74-wP.z*.67,wP.y); float px=max(fwidth(p.x),fwidth(p.y))*sA.x; sF=exp(-px*3.2); vec2 q=p*sA.x*vec2(mix(1.,.12,sB.y),1.);
-  float big=${LOW ? 'vn(p*.33*sA.x+3.)*.62+vn(p*.9*sA.x)*.33' : 'fbm(p*.33*sA.x+3.)'}, fine=vn(q*5.)*.6+vn(q*13.)*.4; sH=big*.5+fine*sF; sR=mix(sA.z,sA.w,clamp(big*.9+fine*.35*sF-.05,0.,1.)); float run=abs(n.y)<.5?vn(vec2(p.x*sA.x*2.3,p.y*.35)):big; diffuseColor.rgb*=1.-sB.x*smoothstep(.42,.85,run)-sB.x*.5*(fine-.5)*sF;
-  sO=mix(.60,1.,smoothstep(-.9,.55,n.y)); }`)
+ { vec3 n=normalize(wN), a=abs(n); vec2 p; vec3 tx=vec3(1.,0.,0.), ty=vec3(0.,1.,0.); if(a.y>.72){ p=wP.xz; ty=vec3(0.,0.,1.); } else if(a.x>a.z){ p=wP.zy; tx=vec3(0.,0.,1.); } else p=wP.xy;
+  vec2 q=p*sA.x*${hide ? '3.2' : '.62'}; q.x*=mix(1.,.10,sB.y); vec4 c1=N4(p*sA.x*.45+3.), c2=N4(vec2(p.x*sA.x*2.6,p.y*sA.x*.32)+9.); float fine=texture2D(dt,q).${hide ? 'a' : 'b'}; vec2 nn=(texture2D(db,q).${hide ? 'ba' : 'rg'}*2.-1.); sD=tx*nn.x+ty*nn.y;
+  float run=mix(c1.g,c2.r,step(a.y,.5)); sR=mix(sA.z,sA.w,clamp(c1.r*.9+(${hide ? '1.-fine' : 'fine'})*.40-.15,0.,1.)); float base=1.-smoothstep(0.,1.2,p.y)*step(a.y,.5); diffuseColor.rgb*=(1.-sB.x*smoothstep(.40,.72,run)*.9)*mix(1.,${hide ? '.62+.46*fine' : '.70+.46*fine'},min(1.,sB.x*3.));
+  sO=mix(.62,1.,smoothstep(-.9,.55,n.y))*(1.-vOc); }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*.35+sR*.65,.06,1.);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
- { vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition); float hx=dFdx(sH), hy=dFdy(sH); vec3 r1=cross(dy,normal), r2=cross(normal,dx); float det=dot(dx,r1); vec3 gr=sign(det)*(hx*r1+hy*r2); normal=normalize((abs(det)+1e-9)*normal-gr*sF*sA.y); }`)
+ normal=normalize(normal+${obj ? 'normalMatrix*sD' : 'mat3(viewMatrix)*sD'}*sA.y);`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
- { vec3 V=normalize(vViewPosition); float fr=pow(1.-saturate(dot(normal,V)),4.); reflectedLight.indirectDiffuse*=sO; reflectedLight.indirectDiffuse+=fr*sB.z*vec3(.62,.56,.52)*sO;
-  if(sB.w>0.){ float near=smoothstep(7.,-1.,wP.y)*step(-2.6,wP.y)*smoothstep(104.,112.,length(wP.xz)); if(near>0.) reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.84,.60)*near*sB.w*caustic(vec2(wP.x*.7-wP.z*.7,wP.y*1.5)*.9,sT)*(1.-.6*max(normalize(wN).y,0.)); } }`) }; m.customProgramCacheKey = () => 'surf'; return m }
+ { vec3 V=normalize(vViewPosition); float fr=pow(1.-saturate(dot(normal,V)),4.); reflectedLight.indirectDiffuse*=sO; reflectedLight.indirectSpecular*=mix(sO,1.,.25)*sO; reflectedLight.directDiffuse*=1.-vOc*.35; reflectedLight.indirectDiffuse+=fr*sB.z*vec3(.62,.56,.52)*sO;
+ ${caus ? `float near=smoothstep(7.,-1.,wP.y)*step(-2.6,wP.y)*smoothstep(104.,112.,length(wP.xz)); if(near>0.) reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.84,.60)*near*sB.w*caustic(vec2(wP.x*.7-wP.z*.7,wP.y*1.5)*.9,sT)*(1.-.6*max(normalize(wN).y,0.));` : ''} }`) }; m.customProgramCacheKey = () => key; return m }
 
 // ---------------------------------------------------------------- the river: a real mirror, clear shallows with light playing on the sand, glitter toward the sun
 const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) };
