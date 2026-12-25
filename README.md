@@ -24,6 +24,7 @@ Open `index.html` from any web server. There is no build step.
 - `js/game.js`: runs a game from first pitch to final out, and the cameras.
 - `js/models.js`, `js/skin.js`, `js/paint.js`, `js/anim.js`: the players.
 - `js/park.js`: the ballpark and the crowd.
+- `js/fx.js`: the light and air. Soft shadows, volumetric fog and floodlight beams, surface noise, bumps and roughness, water light (caustics), the river's mirror and the bloom. `tools/shade.mjs` works out the players' ambient occlusion ahead of time into `assets/shade.json`.
 - `js/screens.js`, `js/ui.js`: menus and readouts. `js/vr.js`: headset play.
 - `game-accounts/`: sign-in, Home Screen steps and the Share button. Sign-in turns on once `firebase-config.js` is filled in; until then progress saves on the device.
 - `tools/`: scripts that sculpted the models and test the game without a browser.

@@ -3,12 +3,14 @@
 import { T, merge, lerp, clamp, damp } from './geo.js';
 import { paintPerson } from './paint.js'; import { personMaterial } from './skin.js';
 let META = null, BIN = null; const cache = {};
+let AO = {};
 export async function loadModels(base = 'assets/', onPart) {
-  const [j, b] = await Promise.all([fetch(base + 'models.json').then(r => r.json()), fetch(base + 'models-data.json').then(r => r.json()).then(d => { const t = atob(d.data), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); onPart?.(); return u.buffer })]); META = j; BIN = b; return j }
+  const [j, b, a] = await Promise.all([fetch(base + 'models.json').then(r => r.json()), fetch(base + 'models-data.json').then(r => r.json()).then(d => { const t = atob(d.data), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); onPart?.(); return u.buffer }), fetch(base + 'shade.json').then(r => r.json()).catch(() => ({}))]); META = j; BIN = b; AO = a; return j }
+const shadeOf = (name, n) => { const u = new Uint8Array(n).fill(255), s = AO[name]; if (s) { const t = atob(s); for (let i = 0; i < Math.min(n, t.length); i++) u[i] = t.charCodeAt(i) } return u }; // how much sky each point can see, worked out ahead of time (tools/shade.mjs)
 export function geo(name) {
   if (cache[name]) return cache[name]; const q = META.m[name]; if (!q) throw new Error('no model ' + name); const g = new T.BufferGeometry(), n = q.n; const p = new Uint16Array(BIN, q.p, n * 3), P = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) { const a = i % 3; P[i] = q.mn[a] + p[i] / 65535 * (q.mx[a] - q.mn[a]) }
   g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(BIN, q.nr, n * 3), 3, true)); if (q.uv !== undefined) g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(BIN, q.uv, n * 2), 2, true));
-  if (q.si !== undefined) { g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(BIN, q.si, n * 4), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(BIN, q.sw, n * 4), 4, true)) }
+  if (q.si !== undefined) { g.setAttribute('ao', new T.BufferAttribute(shadeOf(name, n), 1, true)); g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(BIN, q.si, n * 4), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(BIN, q.sw, n * 4), 4, true)) }
   if (q.c !== undefined) { const c = new Uint8Array(BIN, q.c, n * 3), C = new Float32Array(n * 3), k = new T.Color(); for (let i = 0; i < n; i++) { k.setRGB(c[i * 3] / 255, c[i * 3 + 1] / 255, c[i * 3 + 2] / 255, T.SRGBColorSpace); C.set([k.r, k.g, k.b], i * 3) } g.setAttribute('color', new T.BufferAttribute(C, 3)) }
   g.setIndex(new T.BufferAttribute(new Uint16Array(BIN, q.ix, q.i), 1)); return cache[name] = g }
 
@@ -34,7 +36,7 @@ const bodyGeo = {}, matCache = {};
 function pieces(s, lod) {
   const l = lod ? '_lo' : '', hl = s.handL || 'hands', hr = s.handR || 'hands', key = [s.body, s.head, s.hair, s.beard, s.hat, hl, hr, lod].join('|'); if (bodyGeo[key]) return bodyGeo[key];
   const L = [geo(s.body + l), geo('head_' + (s.head || 'm') + l), geo(hl + 'L' + l), geo(hr + 'R' + l)]; if (!lod) L.push(geo('eyes')); if (s.hat) L.push(geo('hair_' + s.hat + l)); if (s.hair && s.hat !== 'cmask' && !(s.hat === 'bhelm' && s.hair !== 'flow')) L.push(geo('hair_' + (s.hat && s.hair !== 'flow' ? 'under' : s.hair) + l)); if (s.beard) L.push(geo('hair_beard' + l));
-  const g = merge(L, ['position', 'normal', 'uv', 'skinIndex', 'skinWeight']); g.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.6); return bodyGeo[key] = g }
+  const g = merge(L, ['position', 'normal', 'uv', 'skinIndex', 'skinWeight', 'ao']); g.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.6); return bodyGeo[key] = g }
 export function dropPaint(keep) { for (const k in matCache) if (!keep?.has(k)) { const m = matCache[k]; m.map?.dispose(); m.dispose(); delete matCache[k] } }
 
 const tq = { spine: Q(), chest: Q(), neck: Q(), head: Q(), armL: Q(), foreL: Q(), handL: Q(), armR: Q(), foreR: Q(), handR: Q(), thighL: Q(), shinL: Q(), footL: Q(), thighR: Q(), shinR: Q(), footR: Q(), hips: Q() };

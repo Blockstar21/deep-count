@@ -1,5 +1,5 @@
 // Puts the right ballplayer in the right place and turns what the baseball is doing into body movement.
-import { T, clamp, lerp, damp, angDiff } from './geo.js'; import { Person } from './models.js'; import * as A from './anim.js'; import { specFor, UMPIRE } from './teams.js'; import { HOMES, pathXZ } from './play.js'; import { BASES, BASE, ground, MOUND_Z } from './physics.js'; import { makeBat } from './gear.js';
+import { T, clamp, lerp, damp, angDiff } from './geo.js'; import { Person } from './models.js'; import * as A from './anim.js'; import { specFor, UMPIRE } from './teams.js'; import { HOMES, pathXZ } from './play.js'; import { BASES, BASE, ground, MOUND_Z } from './physics.js'; import { makeBat } from './gear.js'; import { FEET } from './park.js';
 const V = () => new T.Vector3(), v1 = V();
 export class People {
   constructor(scene, low) { this.scene = scene; this.low = low; this.pool = new Map(); this.f = {}; this.run = []; this.batter = null; this.ump = new Person({ ...UMPIRE, res: .5 }); this.add(this.ump); this.ump.root.position.set(-.32, 0, 2.05); this.ump.root.rotation.y = Math.PI; this.ump.play('uc', A.umpCrouch, 0); this.bats = new Map(); this.cheerT = 0 }
@@ -27,5 +27,7 @@ export class People {
   }
   closePlay(play, r) { const b = play.ball; return b.mode !== 'air' && (play.arc?.base === r.goal || Math.hypot(b.x - BASES[r.goal % 4].x, b.z - BASES[r.goal % 4].z) < 30) }
   dir(r) { const s = r.v < 0 ? r.s - .02 : r.s, i = Math.min(3, Math.floor(clamp(s, 0, 3.999))), a = BASES[i], b = BASES[(i + 1) % 4], k = r.v < -.2 ? -1 : 1; return Math.atan2((b.x - a.x) * k, (b.z - a.z) * k) }
-  update(dt, cam, lodNear = 26) { const each = p => { if (!p.root.visible) return; const d = p.root.position.distanceTo(cam); p.lod(d > lodNear); if (d > 70 && (p.sk = !p.sk)) { p.acc = (p.acc || 0) + dt; return } p.update(dt + (p.acc || 0)); p.acc = 0; if (p.bat && p.bat.visible) { p.bat.position.copy(p.batV); p.bat.quaternion.setFromUnitVectors(UP, p.batD) } }; for (const p of this.pool.values()) each(p); each(this.ump) } }
+  update(dt, cam, lodNear = 26) { const each = p => { if (!p.root.visible) return; const d = p.root.position.distanceTo(cam); p.lod(d > lodNear); if (d > 70 && (p.sk = !p.sk)) { p.acc = (p.acc || 0) + dt; return } p.update(dt + (p.acc || 0)); p.acc = 0; if (p.bat && p.bat.visible) { p.bat.position.copy(p.batV); p.bat.quaternion.setFromUnitVectors(UP, p.batD) } }; for (const p of this.pool.values()) each(p); each(this.ump); this.shade(cam) }
+  shade(cam) { // the ground darkens under every foot, nearest players first
+    const L = this.fl || (this.fl = []); L.length = 0; for (const p of this.pool.values()) if (p.root.visible) L.push(p); if (this.ump.root.visible) L.push(this.ump); for (const p of L) p.cd = p.root.position.distanceToSquared(cam); L.sort((a, b) => a.cd - b.cd); const n = this.low ? 10 : 16; let i = 0; for (const p of L) for (const s of ['footL', 'footR']) { if (i >= n) return; const e = p.bones[s].matrixWorld.elements; FEET[i++].set(e[12], e[14], clamp(1.15 - (e[13] - ground(e[12], e[14]) - .09) * 3.2, 0, 1)) } while (i < 16) FEET[i++].z = 0 } }
 const UP = new T.Vector3(0, 1, 0);
