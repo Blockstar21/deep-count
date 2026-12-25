@@ -15,7 +15,18 @@ Open `index.html` from any web server. There is no build step.
 | Pick a pitch | Tap it | 1 to 4 | LB, RB | Thumbstick |
 | Throw | Throw, then tap on time | Space, Space | A, A | Hold the trigger, throw, let go |
 | Runners | Go, Stay | R, H | Y, B | |
+| Run your fielder | Drag | Arrows or mouse | Left stick | Either thumbstick |
+| Dive or jump | Dive | Space or click | RT | Trigger |
+| Throw to a base | Tap it | 1 to 4 (4 is home) | B, Y, X, A | Stick toward it, trigger |
+| Fresh pitcher | New arm | C | LT | Press a thumbstick in |
 | Pause | Pause button | Esc | Start | B or Y |
+
+## How the field works
+
+- While you bat, a pale ball settles on the spot in the strike zone where the pitch will cross. Settings can hide it.
+- Arms wear out. The bar under the score shows the pitcher on the mound; a tired arm throws slower, breaks less and misses more. Each team has two relievers. `Match.tank` scales an arm to the length of the game.
+- When the other team puts the ball in play you run the fielder yourself (`Play.user`, tuned per level by `HANDS` in `js/match.js`). On a screen time slows and the camera turns from the ball to the field. In a headset the view never moves on its own: time slows, a tall light marks the spot, and a field map floats in front of you.
+- Your opponents, and your own men away from the ball, still field for themselves.
 
 ## Where things are
 
