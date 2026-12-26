@@ -14,9 +14,9 @@ export function installLight(low) {
   const C = T.ShaderChunk; // shadows: sharp where a cleat meets the clay, softer the farther the light has to travel past the body
   const a = C.shadowmap_pars_fragment.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'), b = C.shadowmap_pars_fragment.indexOf('#else', C.shadowmap_pars_fragment.indexOf('VSMShadow( shadowMap, shadowCoord.xy')), e = C.shadowmap_pars_fragment.indexOf('#endif', b);
   if (a > 0 && e > b) C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.slice(0, a) + `
- { float tx=1./shadowMapSize.x, wr=.26*shadowRadius, ang=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831853; float bs=0., bn=0.;
+ { float tx=1./shadowMapSize.x, wr=.26*shadowRadius, ang=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*6.2831853; float bs=0., bn=0.;
   for(int i=0;i<${low ? 5 : 8};i++){ float f=(float(i)+.5)/${low ? '5.' : '8.'}, th=ang+float(i)*2.3999632; float d=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+vec2(cos(th),sin(th))*sqrt(f)*wr)); if(d<shadowCoord.z){ bs+=d; bn+=1.; } }
-  if(bn>.5){ float pen=clamp((shadowCoord.z-bs/bn)*180.*.055*shadowRadius,tx*1.15,wr); float s=0.; for(int i=0;i<${low ? 9 : 16};i++){ float f=(float(i)+.5)/${low ? '9.' : '16.'}, th=ang+float(i)*2.3999632; s+=texture2DCompare(shadowMap,shadowCoord.xy+vec2(cos(th),sin(th))*sqrt(f)*pen,shadowCoord.z); } shadow=s/${low ? '9.' : '16.'}; } }
+  if(bn>.5){ float pen=clamp((shadowCoord.z-bs/bn)*180.*.055*shadowRadius,tx*1.4,wr); ang*=smoothstep(1.6,5.,pen/tx); float s=0.; for(int i=0;i<${low ? 9 : 16};i++){ float f=(float(i)+.5)/${low ? '9.' : '16.'}, th=ang+float(i)*2.3999632; s+=texture2DCompare(shadowMap,shadowCoord.xy+vec2(cos(th),sin(th))*sqrt(f)*pen,shadowCoord.z); } shadow=s/${low ? '9.' : '16.'}; } }
 ` + C.shadowmap_pars_fragment.slice(e + 6);
   // fog: thicker near the ground and over the river, drifting, and lit from the sun's side. fogFar carries the clock.
   C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogV;\n#endif'; C.fog_vertex = '#ifdef USE_FOG\nvFogV = mvPosition.xyz * mat3( viewMatrix );\n#endif';
