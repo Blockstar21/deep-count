@@ -1,5 +1,5 @@
 // Share Button, version 1 (2026-12-24)
-// A "Share" button for every one of Blake's games and apps. Plain ES module, no build step.
+// A "Share" button for any of these games and apps. Plain ES module, no build step.
 //
 //   import { shareButton } from './game-accounts/share-button.js';
 //   menuEl.appendChild(shareButton({ appName: 'Wildmere', url: 'https://blockstar21.github.io/wildmere/' }));

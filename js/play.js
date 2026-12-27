@@ -56,21 +56,29 @@ export class Play {
   isForced(r) { return r.force && !r.out && r.goal === r.from + 1 }
   // ---- your runners. They do only the obvious: run when they must, step off to watch a loose ball, get back when a throw goes behind them. The rest is your call.
   get fly() { return this.ball.mode === 'air' && !!this.pl?.air && !this.caught && this.outs < 2 }
+  // the ball was hit high and nobody has it yet, catchable or not: Back means tag up until it is caught or comes down
+  get up() { return this.ball.mode === 'air' && !this.bounced && !this.caught && !this.dropped && !this.hr && this.outs < 2 && (this.fly || (this.S.landed?.t || 0) > 1.4) }
   must(r) { return r.batter ? 1 : r.force && !r.freed && !this.caught && !this.fly ? r.from + 1 : r.from }
   boss() {
     if (this.kind !== 'fair') return; const loose = this.ball.mode === 'air', fly = this.fly; for (const r of this.runners) {
       if (r.out || r.home) continue; const g0 = r.goal; r.hold = r.park = undefined; if (r.batter) { if (r.goal < 1) r.goal = 1; continue }
       if (r.mustTag) { // caught with him off the base: he has to touch it again before he can go
-        if (Math.abs(r.s - r.from) <= .003) { r.mustTag = false; r.v = 0; r.goal = r.from; if (r.arm) { r.arm = false; r.goal = Math.min(4, r.from + 1) } continue }
-        r.pk ??= r.s + r.v * .45 / BASE; r.tw = r.tw ?? this.t; const p = BASES[r.from % 4], b = this.ball, behind = b.mode === 'thrown' && this.arc.base === r.from || b.mode === 'held' && dist(b.by.x, b.by.z, p.x, p.z) < 13; r.goal = r.from; if (!r.told && !behind && this.t - r.tw < 2.6) r.park = Math.max(r.from, r.pk); else r.told = true; continue }
-      if (r.arm && !fly) { r.arm = false; r.told = false; r.goal = Math.max(r.goal, Math.min(4, r.from + 1)) } // he was tagging up and the ball is down or caught
-      const must = this.must(r); if (r.goal < must) { r.goal = must; r.told = false }
+        if (Math.abs(r.s - r.from) <= .003) { r.mustTag = false; r.v = 0; r.goal = r.from; if (r.arm) this.release(r); continue }
+        r.goal = r.from; r.park = undefined; continue }
+      if (r.arm && !this.up) this.release(r); // he was tagging up, and now it is caught, or it dropped
+      const must = this.must(r); if (r.goal < must) { r.goal = must; r.told = r.arm = r.stay = false }
       if (r.goal === r.from && !r.told && loose) r.hold = fly ? (Math.hypot(this.pl.x, this.pl.z) > 45 ? .17 : .11) : .10; if (r.goal !== g0) r.turned = this.t } }
+  // the next base is his only if the man ahead is leaving it too
+  open(r) { const live = this.runners.filter(q => !q.out && !q.home), a = live[live.indexOf(r) - 1]; return !a || a.goal > r.from + 1 || !!a.arm && this.open(a) }
+  release(r) { r.arm = false; if (this.outs >= 3) return; if (r.goal > r.from) return; if (!this.open(r)) { r.told = r.stay = true; this.no = 'Teammate ahead is staying'; return } r.told = false; r.goal = Math.min(4, r.from + 1); r.turned = this.t }
+  // On a fly ball Back is the whole tag up: back to the base, wait, run on the catch. Back again is Stay, and Go turns the run on again.
   // Go or Back, for one runner or for all of them. Returns how many heard it
   order(go, who) {
-    if (!this.run || this.over || this.hr || this.kind !== 'fair') return 0; const live = this.runners.filter(r => !r.out && !r.home), fly = this.fly; let n = 0; this.no = '';
-    if (go) { for (const r of live) { if (who && r !== who) continue; const lead = live[live.indexOf(r) - 1], top = !lead ? 4 : lead.goal >= 4 ? 4 : lead.goal - 1; if (r.mustTag) { r.told = r.arm = true; n++; continue } if (fly && !r.batter && r.goal === r.from && r.told) { r.arm = true; n++; continue } const want = Math.min(4, r.goal + 1, Math.floor(r.s + .002) + 2); if (want <= r.goal || want > top) continue; r.goal = want; r.told = r.arm = false; r.turned = this.t; n++ } }
-    else for (const r of live.slice().reverse()) { if (who && r !== who) continue; const trail = live[live.indexOf(r) + 1]; if (r.mustTag) { r.told = true; r.arm = false; n++; continue } const at = r.goal - r.s > 1 ? Math.ceil(r.s - .002) : Math.floor(r.s + .004), to = Math.max(this.must(r), fly && !r.batter ? r.from : at); if (trail && !(fly && trail.batter) && trail.goal >= to && to < r.goal) { this.no = 'Teammate behind him'; continue } if (to < r.goal || r.arm || !r.told && Math.abs(r.s - r.goal) > .004) { r.goal = Math.min(r.goal, to); r.told = true; r.arm = false; r.turned = this.t; n++ } }
+    if (!this.run || this.over || this.hr || this.kind !== 'fair') return 0; const live = this.runners.filter(r => !r.out && !r.home), fly = this.up; let n = 0; this.no = '';
+    if (go) { for (const r of live) { if (who && r !== who) continue; const lead = live[live.indexOf(r) - 1], top = !lead ? 4 : lead.goal >= 4 ? 4 : lead.goal - 1; if (r.mustTag) { r.told = r.arm = true; r.stay = false; n++; continue } if (fly && !r.batter && r.goal === r.from && r.told && this.must(r) === r.from) { r.arm = true; r.stay = false; n++; continue } const want = Math.min(4, r.goal + 1, Math.floor(r.s + .002) + 2); if (want <= r.goal || want > top) continue; r.goal = want; r.told = r.arm = r.stay = false; r.turned = this.t; n++ } }
+    else { const T = fly ? live.filter(r => !r.batter && this.must(r) === r.from && (!who || r === who)) : [], stay = T.length > 0 && T.every(r => r.arm || r.stay); for (const r of live.slice().reverse()) { if (who && r !== who) continue; const trail = live[live.indexOf(r) + 1]; if (r.mustTag) { r.told = r.stay = true; r.arm = false; n++; continue }
+      if (fly && !r.batter && r.goal === r.from) { if (stay) { if (r.arm) { r.arm = false; r.stay = true; n++ } else this.no = 'Already staying' } else if (!r.arm && !r.stay) { r.told = r.arm = true; r.turned = this.t; n++ } continue }
+      const at = r.goal - r.s > 1 ? Math.ceil(r.s - .002) : Math.floor(r.s + .004), to = Math.max(this.must(r), fly && !r.batter ? r.from : at); if (trail && !(fly && trail.batter) && trail.goal >= to && to < r.goal) { this.no = 'Teammate behind him'; continue } if (to < r.goal || r.arm || !r.told && Math.abs(r.s - r.goal) > .004) { r.goal = Math.min(r.goal, to); r.told = true; r.arm = fly && !r.batter && r.goal === r.from; r.stay = false; r.turned = this.t; n++ } } }
     this.brainT = 0; this.settle = 0; return n }
   brains() { // runners
     if (this.run) return this.boss();

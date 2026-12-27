@@ -1,4 +1,4 @@
-// Firebase settings for Blake's games (one Firebase project shared by every game).
+// Firebase settings for these games (one Firebase project shared by every game).
 // Paste the values from Firebase console > Project settings > Your apps > Web app.
 // These values are public by design: they only say WHICH Firebase project to talk to.
 // What keeps saves private is the security rules in firestore.rules, not these values.

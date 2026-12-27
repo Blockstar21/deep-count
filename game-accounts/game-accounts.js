@@ -1,5 +1,5 @@
 // Game Accounts Kit, version 1 (2026-12-21)
-// Drop-in sign-in and cloud saves for Blake's browser games, on one shared Firebase project.
+// Drop-in sign-in and cloud saves for these browser games, on one shared Firebase project.
 // Plain ES module, no build step. Loads the Firebase web SDK from Google's CDN when first used.
 //
 //   import { createGameAccounts } from './game-accounts/game-accounts.js';
