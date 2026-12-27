@@ -1,6 +1,6 @@
 # Deep Count
 
-An original 3D baseball game for phones, computers and VR headsets. Play a season with any of 30 clubs, a single game, the home run derby, or batting practice, all at Ferrywell Park.
+An original 3D baseball game for phones, computers and VR headsets. Make your own player and take him from the small leagues to the big one, play a season with any of 30 clubs, a single game, the home run derby, or batting practice, all at Ferrywell Park.
 
 Everything in it is made up for this game: the Lantern and Foundry Leagues, their 30 clubs and logos, all 510 players, the ballpark and the art. Only the city names are real, and the bats, gloves and crowds you hear are real recordings.
 
@@ -23,6 +23,11 @@ Open `index.html` from any web server. There is no build step.
 | Throw to a base | Hold it, let go in the green | Hold 1 to 4 (4 is home) | Hold B, Y, X, A | Stick toward it, hold the trigger |
 | Fresh pitcher | New arm | C | LT | Press a thumbstick in |
 | Pause | Pause button | Esc | Start | B or Y |
+
+## The career
+- One player of your own. `js/career.js` has the days, skills, trust, call-ups, awards and goals; `js/story.js` the news and choices; `js/moments.js` runs a game by itself and stops when it is your turn; `js/careerpages.js` draws the screens.
+- He starts in one of two small leagues (`FARM` in `js/clubs.js`, 12 more made-up clubs). His season is kept apart from the club season, in the same save spot.
+- `tools/test/career.mjs` runs whole careers, `moments.mjs` plays them in moments (good, bad or no input) and checks score, stats and standings agree, `farm.mjs` checks the small clubs, and `play.mjs` scenarios `cmake`, `cgame`, `cyear`, `nav` and `vrC` drive the screens.
 
 ## The season
 
