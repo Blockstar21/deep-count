@@ -2,7 +2,7 @@
 
 An original 3D baseball game for phones, computers and VR headsets. Play a season with any of 30 clubs, a single game, the home run derby, or batting practice, all at Ferrywell Park.
 
-Everything in it is made up for this game: the Lantern and Foundry Leagues, their 30 clubs and logos, all 510 players, the ballpark, the art and the sound. Only the city names are real.
+Everything in it is made up for this game: the Lantern and Foundry Leagues, their 30 clubs and logos, all 510 players, the ballpark and the art. Only the city names are real, and the bats, gloves and crowds you hear are real recordings.
 
 ## Play
 
@@ -61,7 +61,7 @@ Open `index.html` from any web server. There is no build step.
 
 ## Credits and licenses
 
-The code, players, ballpark, sounds and pictures were made for this game. The Deep Count badge is the game's own artwork. These parts come from others, and their license texts are in `licenses/`:
+The code, players, ballpark and pictures were made for this game. Most sounds are public domain (CC0) recordings, listed with thanks in `licenses/SOUNDS.md`. The Deep Count badge is the game's own artwork. These parts come from others, and their license texts are in `licenses/`:
 
 - [three.js](https://threejs.org) r180, MIT license.
 - Barlow and Barlow Condensed fonts, SIL Open Font License 1.1.
