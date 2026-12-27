@@ -14,10 +14,11 @@ Open `index.html` from any web server. There is no build step.
 | Swing | Swing, Power | Space, F | A, X | Swing the controller |
 | Pick a pitch | Tap it | 1 to 4 | LB, RB | Thumbstick |
 | Throw | Throw, then tap on time | Space, Space | A, A | Hold the trigger, throw, let go |
-| Runners | Go, Stay | R, H | Y, B | |
+| Runners | Go, Back | R, H | Y, B | Trigger, A or X |
+| Pick one runner | Tap him on the diamond | Tab | LB, RB | Flick a thumbstick |
 | Run your fielder | Drag | Arrows or mouse | Left stick | Either thumbstick |
 | Dive or jump | Dive | Space or click | RT | Trigger |
-| Throw to a base | Tap it | 1 to 4 (4 is home) | B, Y, X, A | Stick toward it, trigger |
+| Throw to a base | Hold it, let go in the green | Hold 1 to 4 (4 is home) | Hold B, Y, X, A | Stick toward it, hold the trigger |
 | Fresh pitcher | New arm | C | LT | Press a thumbstick in |
 | Pause | Pause button | Esc | Start | B or Y |
 
@@ -26,7 +27,10 @@ Open `index.html` from any web server. There is no build step.
 - While you bat, a pale ball settles on the spot in the strike zone where the pitch will cross. Settings can hide it.
 - Arms wear out. The bar under the score shows the pitcher on the mound; a tired arm throws slower, breaks less and misses more. Each team has two relievers. `Match.tank` scales an arm to the length of the game.
 - When the other team puts the ball in play you run the fielder yourself (`Play.user`, tuned per level by `HANDS` in `js/match.js`). On a screen time slows and the camera turns from the ball to the field. In a headset the view never moves on its own: time slows, a tall light marks the spot, and a field map floats in front of you.
-- Nothing plays for you. With no input there is no swing, your fielder stands still, and whoever has the ball holds it. Your other men cover the bases, and your runners run on their own unless you tap Go or Stay.
+- Nothing plays for you. With no input there is no swing, your fielder stands still, and whoever has the ball holds it. Your other men cover the bases.
+- Your runners (`Play.boss`) run by themselves only when forced. On a loose ball the others step off and watch. `Play.order` sends or brings back one or all of them; nobody tags up or takes an extra base unless you say so.
+- A throw takes its strength from the meter (`throwPower` in `js/match.js`): soft before the green, hard and true in it, and past it the ball gets by the base and stays live. The computer throws without a meter.
+- `tools/test/play.mjs` scenarios `bases` and `meter` play set balls with taps and throws; `tools/test/bases.mjs` and `wild.mjs` do it by the hundred with no picture.
 - `tools/test/play.mjs` scenario `hands` counts any swing nobody asked for (`HOW`, `BAT`, `FIELD`); `tools/test/swing.mjs` shows what timing and aim are worth.
 
 ## Where things are
