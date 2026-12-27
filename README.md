@@ -1,8 +1,8 @@
 # Deep Count
 
-An original 3D baseball game for phones, computers and VR headsets. Bat and pitch against the computer at Ferrywell Park, enter the home run derby, or take batting practice.
+An original 3D baseball game for phones, computers and VR headsets. Play a season with any of 30 clubs, a single game, the home run derby, or batting practice, all at Ferrywell Park.
 
-Everything in it is made up for this game: the Saltmarsh League, its four clubs, every player, the ballpark, the art and the sound.
+Everything in it is made up for this game: the Lantern and Foundry Leagues, their 30 clubs and logos, all 510 players, the ballpark, the art and the sound. Only the city names are real.
 
 ## Play
 
@@ -18,16 +18,26 @@ Open `index.html` from any web server. There is no build step.
 | Tag up on a fly | Back once, again to stay | H once, again to stay | B once, again to stay | A or X once, again to stay |
 | Pick one runner | Tap him on the diamond | Tab | LB, RB | Flick a thumbstick |
 | Run your fielder | Drag | Arrows or mouse | Left stick | Either thumbstick |
+| Turbo | Hold Turbo | Hold Shift | Hold LT or LB | Squeeze the grip |
 | Dive or jump | Dive | Space or click | RT | Trigger |
 | Throw to a base | Hold it, let go in the green | Hold 1 to 4 (4 is home) | Hold B, Y, X, A | Stick toward it, hold the trigger |
 | Fresh pitcher | New arm | C | LT | Press a thumbstick in |
 | Pause | Pause button | Esc | Start | B or Y |
+
+## The season
+
+- 28 games for each club, then playoffs: three division winners and the next best record in each league, a best of three first round, a best of three for the Long Haul Pennant, and the best of five Long Count Series. Play a game or skip it. Extra innings start with a man on second.
+- `js/clubs.js` holds the clubs, colors, rivalries and vector logos. `js/teams.js` makes the players from a seed (names in `js/names.js`), only when a club is needed; the bodies and uniforms are made for the two clubs that are playing.
+- `js/season.js` has the calendar, standings, stats, playoffs and awards, and works out every game you don't play (`quick`). `js/pages.js` draws its screens.
+- Three save spots, each with its own club, record and season (`js/save.js`). Spot 1 is the original save. Graphics, sound and vibration belong to the device.
+- `tools/test/league.mjs` runs whole seasons, `saves.mjs` checks old saves and the spots, `play.mjs` scenarios `pages`, `nav`, `spots`, `sgame` and `vrpages` drive the screens, and `kits.mjs` and `logos.mjs` draw every uniform and logo.
 
 ## How the field works
 
 - While you bat, a pale ball settles on the spot in the strike zone where the pitch will cross. Settings can hide it.
 - Arms wear out. The bar under the score shows the pitcher on the mound; a tired arm throws slower, breaks less and misses more. Each team has two relievers. `Match.tank` scales an arm to the length of the game.
 - When the other team puts the ball in play you run the fielder yourself (`Play.user`, tuned per level by `HANDS` in `js/match.js`). On a screen time slows and the camera turns from the ball to the field. In a headset the view never moves on its own: time slows, a tall light marks the spot, and a field map floats in front of you.
+- Turbo makes your fielder sprint for as long as his legs last (`Play.legs`). They come back between plays and more between innings; a tired man runs up to a tenth slower.
 - Nothing plays for you. With no input there is no swing, your fielder stands still, and whoever has the ball holds it. Your other men cover the bases.
 - Your runners (`Play.boss`) run by themselves only when forced. On a loose ball the others step off and watch. `Play.order` sends or brings back one or all of them; nobody tags up or takes an extra base unless you say so. On a fly ball Back is the whole tag up: back to the base, wait, then run when the ball is caught or drops. Pressing it again means Stay, and Go turns the run back on. `tools/test/tagup.mjs` checks it over thousands of fly balls.
 - A throw takes its strength from the meter (`throwPower` in `js/match.js`): soft before the green, hard and true in it, and past it the ball gets by the base and stays live. The computer throws without a meter.

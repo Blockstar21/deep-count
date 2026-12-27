@@ -1,5 +1,5 @@
 // Back on a fly ball: many plays per case, straight in the play engine. node tagup.mjs
-const J=(process.env.ROOT||'/home/claude/work/game')+'/js/';globalThis.document??={};const{rng}=await import(J+'geo.js'),{TEAMS}=await import(J+'teams.js'),M=await import(J+'match.js'),{Play}=await import(J+'play.js');
+const J=(process.env.ROOT||new URL('../..', import.meta.url).pathname.replace(/\/$/, ''))+'/js/';globalThis.document??={};const{rng}=await import(J+'geo.js'),{TEAMS}=await import(J+'teams.js'),M=await import(J+'match.js'),{Play}=await import(J+'play.js');
 const balls={shallow:[31,.66,.06],medium:[37,.62,-.2],deep:[43,.60,.30],popup:[33,1.15,.2],gap:[45,.36,.36],dive:[38,.42,-.30]},on=[[1],[2],[3],[1,2],[1,3],[2,3],[1,2,3]];
 const seqs={none:[],back:[[.6,0]],stay:[[.6,0],[1.1,0]],goagain:[[.6,0],[1.1,0],[1.5,1]],thrice:[[.6,0],[1,0],[1.4,0]],sendback:[[.4,1],[1,0]],turn:[[.6,0],['c.5',0]],lead:[[.6,0,'lead'],[.7,0],[1.1,0,'lead']],late:[['c.3',0]]};
 let bad=0;const say=(...a)=>{bad++;if(bad<25)console.log('BAD',...a)};const TOT={};

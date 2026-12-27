@@ -2,7 +2,7 @@
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
 import fs from 'fs'; import path from 'path';
 const createGL = require('gl'); const nc = require('@napi-rs/canvas');
-export const ROOT = process.env.ROOT || path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+export const ROOT = process.env.ROOT || path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 for (const [f, n] of [['barlow-condensed-latin-600-normal', 'Barlow Condensed'], ['barlow-condensed-latin-700-normal', 'Barlow Condensed'], ['barlow-latin-500-normal', 'Barlow'], ['barlow-latin-600-normal', 'Barlow'], ['yellowtail-latin-400-normal', 'Yellowtail'], ['graduate-latin-400-normal', 'Graduate']])
   nc.GlobalFonts.registerFromPath(`${ROOT}/fonts/${f}.woff2`, n);
 export let W = 390, H = 844; 
@@ -13,7 +13,7 @@ function fakeCanvas() {
   let c = null, g = null; const o = mk();
   let w = 300, h = 150;
   const self = Object.assign(o, { style: {}, nodeName: 'CANVAS', id: '', setAttribute() {}, classList: { add() {}, remove() {}, toggle() {} },
-    getContext(t, a) { if (t === '2d') { c ??= nc.createCanvas(w, h); const x = c.getContext('2d'); return x; }
+    getContext(t, a) { if (t === '2d') { c ??= nc.createCanvas(w, h); const x = c.getContext('2d'); if (!x.__un) { x.__un = 1; const d = x.drawImage.bind(x); x.drawImage = (i, ...r) => d(i?._c || i, ...r) } return x; }
       if (!g) { g = createGL(w, h, { antialias: true, preserveDrawingBuffer: true, ...a, }, { contextType: t }); self._gl = g; glc = self; g.canvas ?? (g.canvas = self); } return g; },
     getBoundingClientRect() { return { left: 0, top: 0, width: W, height: H, right: W, bottom: H } }, setPointerCapture() {}, releasePointerCapture() {}, focus() {}, remove() {}, append() {}, appendChild() {},
   });

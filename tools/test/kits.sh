@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; for i in 0 1 2 3 4 5 6 7; do KIT=$KIT ROLE=$ROLE BACK=$BACK node kits.mjs /tmp/k$i.jpg $((i*4)) $([ $i = 7 ] && echo 2 || echo 4) & done; wait; for i in 0 1 2 3 4 5 6 7; do convert /tmp/k$i.jpg -crop 1440x480+30+150 +repage /tmp/kk$i.jpg; done; convert /tmp/kk[0-3].jpg -append /tmp/kA.jpg; convert /tmp/kk[4-7].jpg -append /tmp/kB.jpg

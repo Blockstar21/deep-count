@@ -57,7 +57,15 @@ const WIND = [[0, SET], ...clip(
   [1.48, { hip: [.02, .82, 1.30], hr: [.85, .45, 0], sp: [.2, .40, 0], ch: [.25, .22, 0], hd: [-.9, -.6, 0], fl: [.10, 0, 1.44, .05], fr: [-.34, .22, 1.35, .3, .5], hl: [.34, .90, 1.60], hrr: [.36, .62, 1.52] }],
   [1.85, { hip: [0, .76, 1.44], hr: [.1, .22, 0], sp: [0, .22, 0], ch: [0, .1, 0], hd: [0, -.35, 0], fl: [.26, 0, 1.46, .2], fr: [-.26, 0, 1.52, -.2], hl: [.20, .92, 1.80], hrr: [-.18, .88, 1.78] }])];
 export const pitchSet = (t, o) => { o.set(SET); breathe(o, t) };
-export const windup = (t, o) => sample(WIND, t, o);
+// the same clock for every pitcher, but not the same body: how he gets going (who.wind: usual, high leg kick, quick step, long pause) and where the arm comes through (who.slot)
+const setP = (o, at, v) => { for (let i = 0; i < v.length; i++) o[at + i] = v[i] }, ARMS = [null, // hips, spine, chest, throwing hand at .97, 1.05, 1.12, 1.26
+  { sp: [-.06, -.10, -.14], ch: [-.02, -.08, -.10], hr: .10, h: [[-.34, 1.66, .16], [-.36, 1.86, .74], [-.24, 2.00, 1.56], [.30, .70, 1.70]] },
+  { sp: [.06, .20, .24], ch: [.04, .20, .24], hr: 0, h: [[-.56, 1.16, .10], [-.86, 1.22, .70], [-.86, 1.28, 1.52], [.10, .98, 1.86]], low: .06 },
+  { sp: [.20, .44, .50], ch: [.12, .32, .38], hr: 0, h: [[-.56, .84, .12], [-.86, .66, .76], [-.72, .74, 1.58], [.06, 1.20, 1.88]], low: .14 }];
+const winds = new Map(), windOf = p => { const w = p?.who, s = w?.slot || 0, k = w?.wind || 0; if (!s && !k) return WIND; const key = s * 10 + k; let W = winds.get(key); if (W) return W; W = WIND.map(([t, o]) => [t, Float32Array.from(o)]); const A = ARMS[s], I = { a: 4, b: 5, c: 6, d: 7 };
+  if (A) { ['a', 'b', 'c', 'd'].forEach((q, i) => { const o = W[I[q]][1]; setP(o, HRR, A.h[i]); const n = Math.min(i, 2); o[SP + 2] += A.sp[n] * (i === 3 ? .5 : 1); o[CH + 2] += A.ch[n] * (i === 3 ? .5 : 1); if (A.low) o[HIP + 1] -= A.low * (i === 0 ? .5 : 1) }); if (A.low) { W[8][1][HIP + 1] -= A.low * .5 } }
+  if (k === 1) { const o = W[2][1]; o[FL] = -.10; o[FL + 1] = .92; o[FL + 2] = .24; o[FL + 4] = .25; o[SP + 1] -= .10; o[HIP + 2] -= .03; setP(o, HL, [-.10, 1.36, .14]); setP(o, HRR, [-.15, 1.34, .06]) } else if (k === 2) { const o = W[2][1]; o[FL] = .02; o[FL + 1] = .24; o[FL + 2] = .34; o[HR] = -1.0; o[HIP + 1] = .90 } else if (k === 3) { const o = Float32Array.from(W[2][1]); W[2][0] = .46; o[FL + 1] += .05; W.splice(3, 0, [.66, o]) } winds.set(key, W); return W };
+export const windup = (t, o, p) => sample(windOf(p), t, o);
 
 // ---- catcher and umpire
 export const crouch = (t, o, p) => { const g = p.target || { x: 0, y: .62 }; o.set(CROUCH); breathe(o, t, .7); o[HL] = clamp(g.x, -.42, .42); o[HL + 1] = clamp(g.y, .16, 1.15); o[HL + 2] = .52 - Math.abs(g.x) * .25; o[HIP] = g.x * .35; o[HIP + 1] += clamp(g.y - .75, -.05, .3) * .5; o[SP] = g.x * .3 };
@@ -75,8 +83,19 @@ export const CONTACT_AT = .155;
 const STANCE = P({ hip: [-.05, .85, -.05], hr: [-.05, .10, 0], sp: [-.08, .16, 0], ch: [-.16, .10, 0], hd: [1.05, 0, 0], fl: [.33, 0, .02, .30], fr: [-.31, 0, -.02, -.02], bat: [[-.20, 1.30, .25], [-.30, .86, -.42]], el: 1.45 });
 const LOAD = P({ hip: [-.13, .85, -.05], hr: [-.22, .12, 0], sp: [-.14, .16, 0], ch: [-.30, .10, 0], hd: [1.25, 0, 0], fl: [.30, .11, .02, .05, .2], fr: [-.31, 0, -.02, -.05], bat: [[-.27, 1.34, .23], [-.22, .84, -.50]], el: 1.45 });
 const STRIDE = P({ hip: [-.04, .82, -.04], hr: [-.12, .12, 0], sp: [-.18, .16, 0], ch: [-.36, .10, 0], hd: [1.35, 0, 0], fl: [.46, 0, .02, .45], fr: [-.31, 0, -.02, -.05], bat: [[-.28, 1.33, .23], [-.30, .80, -.52]], el: 1.45 });
-export const stance = (t, o) => { o.set(STANCE); const w = S(t * 2.3), w2 = S(t * 4.6 + .6); o[HIP] += w * .018; o[BP] += w * .012; o[BP + 1] += w2 * .010; o[BD] += w * .10; o[BD + 2] += w2 * .10; breathe(o, t, .6) };
-export const loadUp = (t, o) => { const a = clamp(t / .28, 0, 1), b = clamp((t - .24) / .20, 0, 1); for (let i = 0; i < N; i++) { const q = lerp(STANCE[i], LOAD[i], a * a * (3 - 2 * a)); o[i] = lerp(q, STRIDE[i], b * b * (3 - 2 * b)) } };
+// eight ways to stand in. Each man keeps his own (who.st), and every one of them ends in the same stride, so the swing that follows fits them all
+const ST = (h, l) => [P({ hip: [-.05, .85, -.05], hr: [-.05, .10, 0], sp: [-.08, .16, 0], ch: [-.16, .10, 0], hd: [1.05, 0, 0], fl: [.33, 0, .02, .30], fr: [-.31, 0, -.02, -.02], bat: [[-.20, 1.30, .25], [-.30, .86, -.42]], el: 1.45, ...h }), l ? P({ hip: [-.13, .85, -.05], hr: [-.22, .12, 0], sp: [-.14, .16, 0], ch: [-.30, .10, 0], hd: [1.25, 0, 0], fl: [.30, .11, .02, .05, .2], fr: [-.31, 0, -.02, -.05], bat: [[-.27, 1.34, .23], [-.22, .84, -.50]], el: 1.45, ...l }) : LOAD];
+const STANCES = [[STANCE, LOAD],
+  ST({ hr: [.22, .10, 0], ch: [-.10, .10, 0], hd: [.80, 0, 0], fl: [.30, 0, -.24, .62] }, { hr: [-.10, .12, 0], fl: [.28, .12, -.10, .30, .2] }), // open, front foot pulled back
+  ST({ hip: [-.04, .82, -.06], hr: [-.24, .14, 0], ch: [-.24, .12, 0], hd: [1.25, 0, 0], fl: [.32, 0, .15, .05], fr: [-.31, 0, -.06, -.05] }, { fl: [.32, .09, .14, .02, .2] }), // closed
+  ST({ hip: [-.05, .70, -.12], hr: [-.05, .26, 0], sp: [-.08, .26, 0], ch: [-.16, .14, 0], hd: [1.05, -.22, 0], fl: [.37, 0, .03, .35], fr: [-.36, 0, -.02, -.10], bat: [[-.20, 1.10, .28], [-.50, .72, -.40]] }, { hip: [-.13, .72, -.10], sp: [-.14, .24, 0], hd: [1.2, -.15, 0], fl: [.34, .07, .02, .10, .2], bat: [[-.27, 1.16, .26], [-.34, .80, -.48]] }), // low crouch
+  ST({ hip: [-.03, .91, -.02], hr: [0, .03, 0], sp: [-.06, .06, 0], ch: [-.14, .04, 0], fl: [.20, 0, .02, .25], fr: [-.20, 0, -.02, -.05], bat: [[-.19, 1.47, .22], [-.10, .98, -.18]] }, { hip: [-.10, .89, -.03], fl: [.24, .14, .02, .05, .25], fr: [-.24, 0, -.02, -.05], bat: [[-.26, 1.45, .20], [-.14, .92, -.36]] }), // tall, hands high
+  ST({ hip: [-.02, .74, -.08], fl: [.45, 0, .02, .40], fr: [-.42, 0, -.02, -.12], bat: [[-.20, 1.22, .26], [-.72, .52, -.46]] }, { hip: [-.09, .74, -.07], fl: [.44, .03, .02, .35, .15], fr: [-.42, 0, -.02, -.12], bat: [[-.27, 1.26, .24], [-.52, .66, -.54]] }), // wide, bat laid back
+  ST({ fl: [.27, 0, .02, .20], fr: [-.28, 0, -.02, -.02], bat: [[-.20, 1.36, .24], [-.18, .95, -.26]] }, { hip: [-.17, .88, -.05], hr: [-.40, .06, 0], ch: [-.34, .08, 0], fl: [.10, .50, .10, -.10, .15], fr: [-.30, 0, -.02, -.05], bat: [[-.29, 1.38, .22], [-.16, .88, -.46]] }), // big leg kick
+  ST({ hip: [-.09, .84, -.05], fl: [.22, .02, .06, .10, .45], bat: [[-.21, 1.28, .26], [-.42, .78, -.46]] }, { fl: [.20, .05, .06, .05, .5] })]; // toe tap
+const mine = p => STANCES[p?.who?.st || 0] || STANCES[0], WAG = [[1, 2.3], [.7, 1.9], [.8, 2.6], [1.3, 3.0], [1.5, 1.7], [.6, 1.6], [1.1, 2.4], [1.2, 3.4]];
+export const stance = (t, o, p) => { const k = p?.who?.st || 0, [amp, sp] = WAG[k] || WAG[0]; o.set(mine(p)[0]); t *= sp / 2.3; const w = S(t * 2.3), w2 = S(t * 4.6 + .6); o[HIP] += w * .018 * amp; o[BP] += w * .012 * amp; o[BP + 1] += w2 * .010 * amp; o[BD] += w * .10 * amp; o[BD + 2] += w2 * .10 * amp; breathe(o, t, .6) };
+export const loadUp = (t, o, p) => { const [S0, L0] = mine(p), a = clamp(t / .28, 0, 1), b = clamp((t - .24) / .20, 0, 1); for (let i = 0; i < N; i++) { const q = lerp(S0[i], L0[i], a * a * (3 - 2 * a)); o[i] = lerp(q, STRIDE[i], b * b * (3 - 2 * b)) } };
 // aim: { y height of the barrel at contact, z how far across the plate from the hitter, miss, pow }
 export function swingClip(aim) {
   const y = clamp(aim.y, .28, 1.35), reach = clamp(aim.z, .55, 1.32), low = clamp((.95 - y) / .65, -.6, 1), hy = lerp(1.06, .86, clamp(low, 0, 1)) + Math.max(0, -low) * .18, gz = clamp(reach - .66, .06, .58), dy = (y - hy) / .68, bend = clamp(low, 0, 1);

@@ -1,5 +1,5 @@
 // Touch, mouse, keyboard and Bluetooth controller, gathered into one place the game reads each frame.
-const KEY = { Space: 'swing', KeyF: 'power', ShiftLeft: 'power', ShiftRight: 'power', Enter: 'ok', KeyE: 'ok', Escape: 'pause', KeyP: 'pause', Backspace: 'back', Digit1: 'p1', Digit2: 'p2', Digit3: 'p3', Digit4: 'p4', KeyR: 'run', KeyH: 'hold', KeyC: 'arm', Tab: 'next' };
+const KEY = { Space: 'swing', KeyF: 'power', ShiftLeft: 'shift', ShiftRight: 'shift', Enter: 'ok', KeyE: 'ok', Escape: 'pause', KeyP: 'pause', Backspace: 'back', Digit1: 'p1', Digit2: 'p2', Digit3: 'p3', Digit4: 'p4', KeyR: 'run', KeyH: 'hold', KeyC: 'arm', Tab: 'next' };
 const PAD = { 0: 'a', 1: 'b', 2: 'x', 3: 'y', 4: 'lb', 5: 'rb', 6: 'lt', 7: 'rt', 8: 'back', 9: 'pause', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
 export class Input {
   constructor(el) {
@@ -18,4 +18,4 @@ export class Input {
   down(src) { if (/^pad_/.test(src)) return this.gone || !this.pad ? null : !!this.prev[Object.keys(PAD).find(i => PAD[i] === src.slice(4))]; return this.lost ? null : !!this.keys[src] }
   end() { this.hit = {}; this.q.length = 0; this.lost = false }
   buzz(k = .5, ms = 40) { if (!this.buzzOn) return; try { if (this.kind === 'pad') this.pad?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms * 2, strongMagnitude: Math.min(1, k), weakMagnitude: Math.min(1, k * .7) })?.catch?.(() => { }); else if (this.kind === 'touch') navigator.vibrate?.(ms) } catch (_) { } }
-  name(a) { const m = { key: { swing: 'Space', power: 'F', throw: 'Space', aim: 'Arrows', pause: 'Esc', run: 'R', hold: 'H', reach: 'Space', arm: 'C', pick: 'Tab' }, pad: { swing: 'A', power: 'X', throw: 'A', aim: 'Left stick', pause: 'Start', run: 'Y', hold: 'B', reach: 'RT', arm: 'LT', pick: 'RB' }, mouse: { swing: 'Click', power: 'Right click', throw: 'Click', aim: 'Mouse', pause: 'Esc', run: 'R', hold: 'H', reach: 'Click', arm: 'C', pick: 'Tab' } }; return m[this.kind]?.[a] || '' } }
+  name(a) { const m = { key: { swing: 'Space', power: 'F', throw: 'Space', aim: 'Arrows', pause: 'Esc', run: 'R', hold: 'H', reach: 'Space', turbo: 'Shift', arm: 'C', pick: 'Tab' }, pad: { swing: 'A', power: 'X', throw: 'A', aim: 'Left stick', pause: 'Start', run: 'Y', hold: 'B', reach: 'RT', turbo: 'LT', arm: 'LT', pick: 'RB' }, mouse: { swing: 'Click', power: 'Right click', throw: 'Click', aim: 'Mouse', pause: 'Esc', run: 'R', hold: 'H', reach: 'Click', turbo: 'Shift', arm: 'C', pick: 'Tab' } }; return m[this.kind]?.[a] || '' } }
