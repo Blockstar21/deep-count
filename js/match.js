@@ -2,8 +2,8 @@
 import { PITCHES } from './teams.js'; import { pitchPath, batted, ZONE, MOUND_Z, pathAt, isFair } from './physics.js'; import { Play } from './play.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t; const gauss = R => { let s = 0; for (let i = 0; i < 6; i++) s += R(); return (s - 3) / .7071 };
 export const LEVELS = { rookie: { n: 'Rookie', win: 1.5, aim: 1.45, cpu: -.16, pit: .93, wild: .6 }, pro: { n: 'Pro', win: 1.15, aim: 1.1, cpu: 0, pit: 1, wild: 1 }, ace: { n: 'All-star', win: .86, aim: .82, cpu: .13, pit: 1.02, wild: 1.25 } };
-// how much your fielders help you: sticky steering toward the ring, foot speed, arm's reach, sure hands, how long they wait for your throw, and how slow time runs while you chase
-export const HANDS = { rookie: { help: .62, speed: 1.16, reach: 1.6, sure: .05, wait: .8, slow: .44 }, pro: { help: .40, speed: 1.10, reach: 1.35, sure: 0, wait: 1.2, slow: .56 }, ace: { help: .15, speed: 1.05, reach: 1.1, sure: 0, wait: 1.8, slow: .72 } };
+// how much your fielders help you: sticky steering toward the ring, foot speed, arm's reach, sure hands, and how slow time runs while you chase
+export const HANDS = { rookie: { help: .62, speed: 1.16, reach: 1.6, sure: .05, slow: .44 }, pro: { help: .40, speed: 1.10, reach: 1.35, sure: 0, slow: .56 }, ace: { help: .15, speed: 1.05, reach: 1.1, sure: 0, slow: .72 } };
 export const inZone = (x, y) => Math.abs(x) <= ZONE.x && y >= ZONE.lo - .035 && y <= ZONE.hi + .035;
 
 export class Match {

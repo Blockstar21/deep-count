@@ -26,7 +26,8 @@ Open `index.html` from any web server. There is no build step.
 - While you bat, a pale ball settles on the spot in the strike zone where the pitch will cross. Settings can hide it.
 - Arms wear out. The bar under the score shows the pitcher on the mound; a tired arm throws slower, breaks less and misses more. Each team has two relievers. `Match.tank` scales an arm to the length of the game.
 - When the other team puts the ball in play you run the fielder yourself (`Play.user`, tuned per level by `HANDS` in `js/match.js`). On a screen time slows and the camera turns from the ball to the field. In a headset the view never moves on its own: time slows, a tall light marks the spot, and a field map floats in front of you.
-- Your opponents, and your own men away from the ball, still field for themselves.
+- Nothing plays for you. With no input there is no swing, your fielder stands still, and whoever has the ball holds it. Your other men cover the bases, and your runners run on their own unless you tap Go or Stay.
+- `tools/test/play.mjs` scenario `hands` counts any swing nobody asked for (`HOW`, `BAT`, `FIELD`); `tools/test/swing.mjs` shows what timing and aim are worth.
 
 ## Where things are
 
