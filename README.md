@@ -1,6 +1,6 @@
 # Deep Count
 
-An original 3D baseball game for phones, computers and VR headsets. Make your own player and take him from the small leagues to the big one, play a season with any of 30 clubs, a single game, the home run derby, or batting practice, all at Ferrywell Park.
+An original 3D baseball game for phones, computers and VR headsets. Play a season with any of 30 clubs, a single game, the home run derby, or batting practice, all at Ferrywell Park.
 
 Everything in it is made up for this game: the Lantern and Foundry Leagues, their 30 clubs and logos, all 510 players, the ballpark and the art. Only the city names are real, and the bats, gloves and crowds you hear are real recordings.
 
@@ -23,11 +23,6 @@ Open `index.html` from any web server. There is no build step.
 | Throw to a base | Hold it, let go in the green | Hold 1 to 4 (4 is home) | Hold B, Y, X, A | Stick toward it, hold the trigger |
 | Fresh pitcher | New arm | C | LT | Press a thumbstick in |
 | Pause | Pause button | Esc | Start | B or Y |
-
-## The career
-- One player of your own. `js/career.js` has the days, skills, trust, call-ups, awards and goals; `js/story.js` the news and choices; `js/moments.js` runs a game by itself and stops when it is your turn; `js/careerpages.js` draws the screens.
-- He starts in one of two small leagues (`FARM` in `js/clubs.js`, 12 more made-up clubs). His season is kept apart from the club season, in the same save spot.
-- `tools/test/career.mjs` runs whole careers, `moments.mjs` plays them in moments (good, bad or no input) and checks score, stats and standings agree, `farm.mjs` checks the small clubs, and `play.mjs` scenarios `cmake`, `cgame`, `cyear`, `nav` and `vrC` drive the screens.
 
 ## The season
 
@@ -64,6 +59,14 @@ Open `index.html` from any web server. There is no build step.
 - `assets/logo.webp`: the Deep Count badge, cut from its own artwork; the icons and the share picture use the same art.
 - `tools/`: scripts that sculpted the models and test the game without a browser.
 
+## Two players, two phones
+**Play a friend** on the title screen makes a lobby and sends a link. Whoever opens it is in, with nothing to type (a six letter code is the backup, and the way in from a headset). One player pitches and fields while the other bats, then they swap. Each brings a club; the host picks the innings and the difficulty.
+- `game-lobby/` is the shared lobby kit (`lobby-config.js` switches between phone to phone and a server). PeerJS 1.5.4, MIT, licence beside it.
+- `js/duel.js` is the game between them. The pitch is made on the pitcher's device and the swing on the batter's, so nobody's timing is judged late. A ball in play runs on the fielding side and is mirrored to the batter, whose Go and Back travel the other way. Both keep the score book and compare a fingerprint of it after every pitch.
+- Someone drops: the game waits, then takes the last pitch again. Someone leaves: the computer takes over. Change `protocol` in `duel.js` whenever the messages change.
+- Results count under "Play a friend" only, never toward a season, a career or the solo record.
+- `tools/test/two.mjs` plays two copies against each other over a pretend network with lag, loss and dropouts.
+
 ## Credits and licenses
 
 The code, players, ballpark and pictures were made for this game. Most sounds are public domain (CC0) recordings, listed with thanks in `licenses/SOUNDS.md`. The Deep Count badge is the game's own artwork. These parts come from others, and their license texts are in `licenses/`:
@@ -72,3 +75,4 @@ The code, players, ballpark and pictures were made for this game. Most sounds ar
 - Barlow and Barlow Condensed fonts, SIL Open Font License 1.1.
 - Graduate font, SIL Open Font License 1.1.
 - Yellowtail font, Apache License 2.0.
+- [PeerJS](https://peerjs.com) 1.5.4, MIT license (`game-lobby/peerjs-LICENSE.txt`).
